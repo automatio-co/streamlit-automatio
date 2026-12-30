@@ -1,0 +1,20 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { python: "3.10", streamlit: "streamlit==1.37.0" }
+          - { python: "3.13", streamlit: "streamlit" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "${{ matrix.python }}" }
+      - run: uv venv && uv pip install pytest ruff -e . "${{ matrix.streamlit }}"
+      - run: uv run --no-project ruff check --line-length 120 .
+      - run: uv run --no-project pytest -q
